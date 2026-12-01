@@ -1,6 +1,6 @@
 # One agent with AI skills
 
-This console sample reuses the scenario from `14.Handoff\HandoffOrchestrationAndHandoffReasons` without building a workflow or creating specialist agents.
+This console sample reuses Robby's weather and movement scenario from [Chapter 14's handoff example](../../14.Handoff/HandoffOrchestration/), without building a workflow or creating specialist agents.
 
 The original example has **four agents**: an environment router and three specialists. Here, **one `RobotCarAgent`** reads the sensors and selects skills with the same specialist responsibilities.
 
@@ -12,6 +12,8 @@ The original example has **four agents**: an environment router and three specia
 | `MotorsAgent` | `movement` skill and `movement-rules` resource | `MotorTools` methods |
 
 No shared tool implementation or existing handoff project is changed.
+
+This is the second Chapter 15 section. Start with `AgentWithFileSkills` for portable `SKILL.md` authoring and on-demand resources, then use this example to connect instructions to typed C# operations. Continue with `AgentWithClassSkills` for class-based authoring and dependency injection, then `AgentWithSkillApproval` for explicit human control. Reuse Chapter 11's evaluation techniques to check skill activation and outcomes.
 
 ## How skills are wired
 
@@ -57,14 +59,14 @@ Progressive disclosure is **not authorization**: the generic script tool can add
 
 ## Run
 
-Requires .NET 10 and a tool-capable OpenAI model. The sample uses Agent Framework **1.23.0**, matching the repository baseline. It does not need the Workflows package.
+Requires .NET 10 and a tool-capable OpenAI model. The sample uses Agent Framework **1.26.0**, matching the Chapter 15 baseline. It does not need the Workflows package.
 
 From the repository root:
 
 ```powershell
-dotnet user-secrets set "OpenAI:ModelId" "<your-model>" --project .\16.AISkills\AgentWithAISkills
-dotnet user-secrets set "OpenAI:ApiKey" "<your-api-key>" --project .\16.AISkills\AgentWithAISkills
-dotnet run --project .\16.AISkills\AgentWithAISkills
+dotnet user-secrets set "OpenAI:ModelId" "<your-model>" --project .\15.AISkills\AgentWithAISkills
+dotnet user-secrets set "OpenAI:ApiKey" "<your-api-key>" --project .\15.AISkills\AgentWithAISkills
+dotnet run --project .\15.AISkills\AgentWithAISkills
 ```
 
 The project deliberately shares the book's existing `UserSecretsId`; if those values are already configured, only the run command is needed. **No application command-line switches are required.** Run incurs model API usage; the shared tools only print mock operations and return simulated values.
@@ -87,17 +89,13 @@ The excerpt is illustrative, not a recorded model response. Argument formatting 
 
 > **Important:** Skill-tool approval is explicitly disabled only because these three skills are trusted, local, in-process **mock** operations. Do not carry this configuration over to real motors, external scripts, or untrusted skill sources. Loading skills does not establish a sandbox.
 
-## Offline validation
+## Exercise
 
-```powershell
-dotnet run --project .\16.AISkills\AgentWithAISkills.Tests
-```
-
-The xUnit tests use scripted local chat responses and the real skills provider. They verify progressive disclosure, resource reads, typed script arguments, operation bindings and error responses without contacting a model or using credentials. They do **not** establish that a real model will always obey the skill-selection or safety instructions.
+Change the movement mission to include backward movement and a turn without changing the shared tools. Compare the skill/script arguments with the original mission, and identify which ordering decisions come from instructions rather than runtime enforcement.
 
 ## Official references
 
 - [Agent Skills documentation](https://learn.microsoft.com/agent-framework/agents/skills?pivots=programming-language-csharp)
-- [Released code-defined skills sample](https://github.com/microsoft/agent-framework/blob/dotnet-1.23.0/dotnet/samples/02-agents/AgentSkills/Agent_Step02_CodeDefinedSkills/Program.cs)
-- [Released AgentInlineSkill implementation](https://github.com/microsoft/agent-framework/blob/dotnet-1.23.0/dotnet/src/Microsoft.Agents.AI/Skills/Programmatic/AgentInlineSkill.cs)
-- [Released skills provider and approval options](https://github.com/microsoft/agent-framework/blob/dotnet-1.23.0/dotnet/src/Microsoft.Agents.AI/Skills/AgentSkillsProviderOptions.cs)
+- [Released code-defined skills sample](https://github.com/microsoft/agent-framework/blob/dotnet-1.26.0/dotnet/samples/02-agents/AgentSkills/Agent_Step02_CodeDefinedSkills/Program.cs)
+- [Released AgentInlineSkill implementation](https://github.com/microsoft/agent-framework/blob/dotnet-1.26.0/dotnet/src/Microsoft.Agents.AI/Skills/Programmatic/AgentInlineSkill.cs)
+- [Released skills provider and approval options](https://github.com/microsoft/agent-framework/blob/dotnet-1.26.0/dotnet/src/Microsoft.Agents.AI/Skills/AgentSkillsProviderOptions.cs)

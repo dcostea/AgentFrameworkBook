@@ -4,13 +4,15 @@ using Microsoft.Agents.AI.Workflows;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using OpenAI;
-using OpenAI.Chat;
 
 var configuration = new ConfigurationBuilder().AddUserSecrets<Program>().Build();
 var model = configuration["OpenAI:ModelId"];
 var apiKey = configuration["OpenAI:ApiKey"];
 
-ChatClient chatClient = new OpenAIClient(apiKey).GetChatClient(model);
+using IChatClient chatClient = new OpenAIClient(apiKey).GetChatClient(model).AsIChatClient()
+  .AsBuilder()
+  .ConfigureOptions(options => options.Reasoning = new ReasoningOptions { Effort = ReasoningEffort.None })
+  .Build();
 
 // ---------------------------------------------------------------------------
 // Handoff orchestration: a router (EnvironmentAgent) dispatches control to ONE
@@ -19,7 +21,7 @@ ChatClient chatClient = new OpenAIClient(apiKey).GetChatClient(model);
 //
 //   EnvironmentAgent --too hot--> FireDetectorAgent (suppress fire) --\
 //                    --too wet--> RainDetectorAgent (wipers)         ---+--> MotorsAgent (STOP / run mission)
-//                    --safe-----> MotorsAgent (run the mission)
+//                    --otherwise-> MotorsAgent (run the mission)
 //
 //   MotorsAgent is the sole motor authority: detector branches hand off to it
 //   for STOP so they need no MotorTools themselves (separation of concerns).
@@ -30,13 +32,14 @@ ChatClient chatClient = new OpenAIClient(apiKey).GetChatClient(model);
 // Reads sensors and routes to the right specialist. Routing conditions live in its instructions.
 var environmentAgent = chatClient.AsAIAgent("""
   ## PERSONA
-  You are the EnvironmentAgent. Read the weather conditions using SensorTools, then hand off to exactly one agent.
+  You are the EnvironmentAgent.
+  Read the weather conditions using SensorTools, then hand off to exactly one agent.
 
-  ## ROUTING
-  Choose the target agent based on the sensor readings:
+  ## HANDOFF CRITERIA
+  Use the first matching rule:
   - FireDetectorAgent — if the temperature is above 60°C (possible fire).
   - RainDetectorAgent — if the droplet level is High (rain detected).
-  - MotorsAgent — if conditions are safe (temperature normal and no heavy rain).
+  - Otherwise, hand off to MotorsAgent.
   """,
   "EnvironmentAgent",
   tools: [.. SensorTools.AsAITools()]
@@ -45,10 +48,14 @@ var environmentAgent = chatClient.AsAIAgent("""
 // Suppresses a fire (high temperature routed control here), then hands off to MotorsAgent to stop.
 var fireDetectorAgent = chatClient.AsAIAgent("""
   ## PERSONA
-  You are the FireDetectorAgent. You were invoked because the temperature is dangerously high, call SoundAlarm and StartWaterSprinkle.
+  You are the FireDetectorAgent.
+  You were invoked because the temperature is dangerously high.
 
-  ## HANDOFF
-  When finished, respond with a brief message that identifies the danger, then hand off to the MotorsAgent to stop the car.
+  ## ACTIONS
+  Call SoundAlarm and StartWaterSprinkle, then briefly report the danger.
+
+  ## HANDOFF CRITERIA
+  Once the fire response is complete, hand off to MotorsAgent to stop the car.
   """,
   "FireDetectorAgent",
   tools: [.. FireDetectorTools.AsAITools()]
@@ -57,26 +64,28 @@ var fireDetectorAgent = chatClient.AsAIAgent("""
 // Handles a too-wet (rain) condition, then hands off to MotorsAgent to stop.
 var rainDetectorAgent = chatClient.AsAIAgent("""
   ## PERSONA
-  You are the RainDetectorAgent. Handle any rain condition using the available tools.
+  You are the RainDetectorAgent.
 
-  ## HANDOFF
-  When finished, respond with a brief message that identifies the danger, then hand off to the MotorsAgent to stop the car.
+  ## ACTIONS
+  Handle the rain using the available tools, then briefly report the danger.
+
+  ## HANDOFF CRITERIA
+  Once the rain response is complete, hand off to MotorsAgent to stop the car.
   """,
   "RainDetectorAgent",
   tools: [.. RainDetectorTools.AsAITools()]
 );
 
-// Sole motor authority: stops the car after a hazard, or runs the mission when safe.
+// Sole motor authority: stops after a detector handoff or runs the mission after a direct handoff.
 var motorsAgent = chatClient.AsAIAgent("""
   ## PERSONA
   You are the MotorsAgent, responsible for car movements using MotorTools.
   The permitted movements are: move forward, turn left, turn right, and stop.
 
   ## ACTIONS
-  Look at the tool results already visible in the conversation:
-  - If any of these appear: "Fire alarm sounded", "Water sprinkler started", or "Wipers have started":
-    call Stop, then summarize.
-  - Otherwise: carry out the mission from the user's command as a short move sequence, then summarize.
+  If a detector hands off to you, call Stop once.
+  If EnvironmentAgent hands off directly to you, carry out the user's mission as a short sequence of motor tool calls.
+  After Stop succeeds or the mission is complete, summarize and finish without calling another tool.
   """,
   "MotorsAgent",
   tools: [.. MotorTools.AsAITools()]
@@ -85,7 +94,9 @@ var motorsAgent = chatClient.AsAIAgent("""
 var prompt = """
   # MISSION COMMAND: Exploration Trip
 
-  There is a tree directly in front of the car. Avoid it and then come back to the original path. The distance to the tree is 50 meters.
+  There is a tree directly in front of the car.
+  Avoid it and then come back to the original path.
+  The distance to the tree is 50 meters.
   """;
 
 var workflow = AgentWorkflowBuilder.CreateHandoffBuilderWith(environmentAgent)

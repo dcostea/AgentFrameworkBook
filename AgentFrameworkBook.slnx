@@ -24,6 +24,7 @@
   <Folder Name="/04.ChatClients/">
     <Project Path="04.ChatClients/AzureOpenAIResponses/AzureOpenAIResponses.csproj" Id="fce45c33-0a6c-4d44-b0a7-81e4915d02c0" />
     <Project Path="04.ChatClients/AzureOpenAIResponsesWithBackgroundResponses/AzureOpenAIResponsesWithBackgroundResponses.csproj" Id="4a6cd89b-4e33-447c-814f-e7270cb868f4" />
+    <Project Path="04.ChatClients/FoundryLocalChatClient/FoundryLocalChatClient.csproj" />
     <Project Path="04.ChatClients/OllamaChatClient/OllamaChatClient.csproj" Id="5a1dd1f1-f9db-415b-9abf-77175598b97a" />
     <Project Path="04.ChatClients/OnnxChatClient/OnnxChatClient.csproj" Id="9ad26a81-2d96-490a-881a-a937572e3c62" />
     <Project Path="04.ChatClients/OnnxChatClientMultiModal/OnnxChatClientMultiModal.csproj" Id="19e588cf-b546-42f4-ab54-fafac7a74bab" />
@@ -101,13 +102,34 @@
   </Folder>
   <Folder Name="/14.Handoff/">
     <Project Path="14.Handoff/HandoffOrchestration/HandoffOrchestration.csproj" />
-    <Project Path="14.Handoff/HandoffOrchestrationAndHandoffReasons/HandoffOrchestrationAndHandoffReasons.csproj" />
+    <Project Path="14.Handoff/HandoffOrchestrationWithHandoffReasons/HandoffOrchestrationWithHandoffReasons.csproj" />
+    <Project Path="14.Handoff/HandoffOrchestrationWithReturnToPrevious/HandoffOrchestrationWithReturnToPrevious.csproj" />
   </Folder>
   <Folder Name="/15.AISkills/">
     <Project Path="15.AISkills/AgentWithAISkills/AgentWithAISkills.csproj" />
+    <Project Path="15.AISkills/AgentWithClassSkills/AgentWithClassSkills.csproj" />
+    <Project Path="15.AISkills/AgentWithFileSkills/AgentWithFileSkills.csproj" />
+    <Project Path="15.AISkills/AgentWithSkillApproval/AgentWithSkillApproval.csproj" />
   </Folder>
-  <Folder Name="/16.Workflows/">
-    <Project Path="16.Workflows/WorkflowWithNonAgents/WorkflowWithNonAgents.csproj" />
+  <Folder Name="/16.RagAgents/">
+    <Project Path="16.RagAgents/GraphEnrichedRag/GraphEnrichedRag.csproj" />
+    <Project Path="16.RagAgents/GraphRag/GraphRag.csproj" />
+    <Project Path="16.RagAgents/KeywordRag/KeywordRag.csproj" />
+    <Project Path="16.RagAgents/KeywordVectorGraphRag/KeywordVectorGraphRag.csproj" />
+    <Project Path="16.RagAgents/KeywordVectorRag/KeywordVectorRag.csproj" />
+    <Project Path="16.RagAgents/RagShared/RagShared.csproj" />
+    <Project Path="16.RagAgents/VectorRag/VectorRag.csproj" />
+  </Folder>
+  <Folder Name="/17.CodeAct/">
+    <Project Path="17.CodeAct/AgentWithCodeActHyperlight/AgentWithCodeActHyperlight.csproj" />
+    <Project Path="17.CodeAct/AgentWithCodeActHyperlightAndApproval/AgentWithCodeActHyperlightAndApproval.csproj" />
+    <Project Path="17.CodeAct/AgentWithCodeActHyperlightInterpreter/AgentWithCodeActHyperlightInterpreter.csproj" />
+    <Project Path="17.CodeAct/AgentWithCodeActHyperlightManualWiring/AgentWithCodeActHyperlightManualWiring.csproj" />
+    <Project Path="17.CodeAct/AgentWithCodeActLocalPython/AgentWithCodeActLocalPython.csproj" />
+    <Project Path="17.CodeAct/AgentWithCodeActLocalPythonAndApproval/AgentWithCodeActLocalPythonAndApproval.csproj" />
+  </Folder>
+  <Folder Name="/18.Workflows/">
+    <Project Path="18.Workflows/WorkflowWithNonAgents/WorkflowWithNonAgents.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="README.md" />

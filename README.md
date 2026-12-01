@@ -13,9 +13,9 @@ and updated for the GA release of Microsoft Agent Framework.
 
 ## Book status
 
-The Leanpub edition currently includes **13 of 16 chapters**.
+The Leanpub edition currently includes **13 of 18 chapters**.
 
-The remaining four chapters, along with all future book updates, are included
+The remaining five chapters, along with all future book updates, are included
 at no additional cost for Leanpub readers.
 
 > **Want to support the project?** Buy the book to receive the complete and
@@ -44,12 +44,16 @@ announcements and behind-the-scenes updates.
 - Chapter 11 — Preparing reliable agents with observability and evaluation
 - Chapter 12 — Orchestrating agents using sequential and concurrent patterns
 - Chapter 13 — Iterative reasoning using the group chat pattern
+- Chapter 14 — Conditional routing using the handoff pattern
 
 ## Upcoming chapters
 
-- Chapter 14 — Conditional routing using the handoff pattern
 - Chapter 15 — Orchestrating agents dynamically using AI skills
-- Chapter 16 — Building custom orchestration using workflows
+- Chapter 16 — Building retrieval-augmented generation (RAG) agents
+
+# Bonus chapters
+- Chapter 17 — CodeAct agents: Local Python and Hyperlight
+- Chapter 18 — Building custom orchestration using workflows
 
 ## About Robby
 

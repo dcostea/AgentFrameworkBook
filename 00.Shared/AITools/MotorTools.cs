@@ -11,7 +11,7 @@ public static class MotorTools
   #pragma warning disable MEAI001
   [AIFunctionName("backward")]
   public static async Task<string> BackwardAsync(
-    [Description("The distance (in meters) to move the robot car backward.")] 
+    [Description("The distance (in meters) to move the robot car backward.")]
     [AIParameterName("distance")] 
     int distance)
   {

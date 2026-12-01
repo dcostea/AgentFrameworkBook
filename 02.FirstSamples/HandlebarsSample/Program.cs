@@ -34,14 +34,12 @@ Hello, {{ customer.firstName }}! Your membership is: {{ customer.membership }}.
 
 // Parse and render the template
 var parser = new FluidParser();
-parser.TryParse(template, out var fluidTemplate);
-
-var options = new TemplateOptions
+if (!parser.TryParse(template, out var fluidTemplate, out var error))
 {
-  MemberAccessStrategy = new DefaultMemberAccessStrategy(),
-};
+  throw new InvalidOperationException(error);
+}
 
-var context = new TemplateContext(options);
+var context = new TemplateContext();
 context.SetValue("customer", new { firstName = "John", membership = "Gold" });
 context.SetValue("history", new[] {
   new { role = "user", content = "What is my membership level?" }
