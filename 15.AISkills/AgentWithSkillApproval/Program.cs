@@ -1,83 +1,87 @@
 using System.Text.Json;
+using AITools;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using OpenAI;
-using SkillApproval;
 
 var configuration = new ConfigurationBuilder().AddUserSecrets<Program>().Build();
-var model = configuration["OpenAI:ModelId"];
-var apiKey = configuration["OpenAI:ApiKey"];
+#pragma warning disable OPENAI001 // The pinned SDK marks the Responses adapter as experimental.
+using var chatClient = new OpenAIClient(configuration["OpenAI:ApiKey"])
+  .GetResponsesClient().AsIChatClient(configuration["OpenAI:ModelId"]);
+#pragma warning restore OPENAI001
 
-using var chatClient = new OpenAIClient(apiKey).GetChatClient(model).AsIChatClient();
-using var skillsProvider = FirmwareSkills.CreateProvider();
-var toolLogging = new ToolLoggingMiddleware();
-
-var instructions = """
-  ## PERSONA
-  You are RobotCarAgent, maintaining Robby in a local simulation.
-  You replace EnvironmentAgent and its three specialists with one agent using skills.
-
-  ## ACTIONS
-  1. For a firmware update, load firmware-update and follow its update-checklist resource.
-  2. Request the skill's UpdateFirmware script once. The host, not the model, asks for approval.
-     A user asking for an update is not approval of the pending tool call.
-  3. If the operator rejects the call, acknowledge the rejection and stop without retrying
-     or using another route. Do not claim that an unexecuted operation succeeded.
-  4. Report only results confirmed by tools. On failure, stop and explain the failure.
-
-  ## TEMPLATE
-  End with UPDATED and the confirmed result, or NOT_UPDATED and the reason.
-  """;
+var motors = new AgentInlineSkill("motors",
+  "Move Robby backward by a distance in meters.",
+  """
+  Request backward once with the requested distance in meters.
+  Report a simulated move only on success. On rejection or failure, report it without retrying.
+  """)
+  .AddScript("backward", MotorTools.BackwardAsync);
+using var skills = new AgentSkillsProvider([motors], options: new AgentSkillsProviderOptions
+{
+  DisableLoadSkillApproval = false,         // Require approval for loading skills
+  DisableReadSkillResourceApproval = true,
+  DisableRunSkillScriptApproval = false     // Require approval for running scripts
+});
 
 var agent = new ChatClientAgent(chatClient, new ChatClientAgentOptions
 {
   Name = "RobotCarAgent",
   ChatOptions = new ChatOptions
   {
-    Instructions = instructions,
+    Instructions = """
+      For a request to back up, load motors before requesting its script.
+      If loading is rejected or fails, report it and stop without requesting the script.
+      """,
     MaxOutputTokens = 1024,
     AllowMultipleToolCalls = false
   },
-  AIContextProviders = [skillsProvider]
-})
-  .AsBuilder()
-  .UseToolApproval(new ToolApprovalAgentOptions
-  {
-    AutoApprovalRules = [AgentSkillsProvider.ReadOnlyToolsAutoApprovalRule],
-    MaxAutoApprovalIterations = 8
-  })
-  .Use(toolLogging.LogToolCallAsync)
-  .Build();
+  AIContextProviders = [skills]
+});
 
-var prompt = """
-  Please update Robby's firmware using the firmware-update skill.
-  """;
-
-Console.WriteLine("Trusted inline skill; shared mock firmware update; no hardware access.");
-Console.WriteLine("Only Y approves a displayed tool call. All other input, including Enter or EOF, rejects it.");
+var prompt = "Back up 2 meters.";
 Console.WriteLine($"USER: {prompt}");
-Console.WriteLine($"Completed firmware updates before the run: {toolLogging.CompletedFirmwareUpdates}");
-
 var session = await agent.CreateSessionAsync();
 var response = await agent.RunAsync(prompt, session);
-var request = response.Messages
-  .SelectMany(message => message.Contents)
-  .OfType<ToolApprovalRequestContent>()
-  .SingleOrDefault();
-if (request is null)
+
+var approvalSteps = new[]
 {
-  Console.WriteLine($"ASSISTANT: {response.Text}");
-  return;
+  AgentSkillsProvider.LoadSkillToolName,
+  AgentSkillsProvider.RunSkillScriptToolName
+};
+
+foreach (var expectedTool in approvalSteps)
+{
+  var request = response.Messages
+    .SelectMany(message => message.Contents)
+    .OfType<ToolApprovalRequestContent>()
+    .SingleOrDefault();
+
+  if (request is null)
+    break;
+
+  if (request.ToolCall is not FunctionCallContent call)
+    throw new InvalidOperationException("Expected a function call to approve.");
+
+  if (call.Name != expectedTool)
+  {
+    Console.Error.WriteLine($"[STOPPED] Expected {expectedTool}, but received {call.Name}. No approval sent.");
+    return;
+  }
+
+  var question = expectedTool == AgentSkillsProvider.LoadSkillToolName
+    ? "Allow loading the skill?"
+    : "Allow running the script?";
+  Console.WriteLine($"[PENDING] {call.Name} {JsonSerializer.Serialize(call.Arguments)}");
+  Console.Write($"{question} (Y/N): ");
+  var approved = string.Equals(Console.ReadLine(), "Y", StringComparison.OrdinalIgnoreCase);
+  Console.WriteLine($"APPROVAL: {(approved ? "Approved" : "Rejected")}");
+  var decision = new ChatMessage(ChatRole.User, [request.CreateResponse(approved)]);
+  response = await agent.RunAsync([decision], session);
+
+  if (!approved)
+    break;
 }
-
-var toolCall = (FunctionCallContent)request.ToolCall;
-Console.WriteLine($"[PENDING] {toolCall.Name} {JsonSerializer.Serialize(toolCall.Arguments)}");
-Console.Write("Approve this tool call? (Y/N): ");
-var approved = Console.ReadLine()?.Equals("Y", StringComparison.OrdinalIgnoreCase) ?? false;
-Console.WriteLine($"APPROVAL: {(approved ? "Approved" : "Rejected")}");
-
-response = await agent.RunAsync(
-  [new ChatMessage(ChatRole.User, [request.CreateResponse(approved)])], session);
-Console.WriteLine($"ASSISTANT: {response.Text}");
-Console.WriteLine($"Completed firmware updates at exit: {toolLogging.CompletedFirmwareUpdates}");
+if (!string.IsNullOrWhiteSpace(response.Text))
+  Console.WriteLine($"ASSISTANT: {response.Text}");

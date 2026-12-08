@@ -106,10 +106,11 @@
     <Project Path="14.Handoff/HandoffOrchestrationWithReturnToPrevious/HandoffOrchestrationWithReturnToPrevious.csproj" />
   </Folder>
   <Folder Name="/15.AISkills/">
-    <Project Path="15.AISkills/AgentWithAISkills/AgentWithAISkills.csproj" />
     <Project Path="15.AISkills/AgentWithClassSkills/AgentWithClassSkills.csproj" />
     <Project Path="15.AISkills/AgentWithFileSkills/AgentWithFileSkills.csproj" />
+    <Project Path="15.AISkills/AgentWithInlineSkills/AgentWithInlineSkills.csproj" />
     <Project Path="15.AISkills/AgentWithSkillApproval/AgentWithSkillApproval.csproj" />
+    <Project Path="15.AISkills/HandoffMigratedToSkills/HandoffMigratedToSkills.csproj" />
   </Folder>
   <Folder Name="/16.RagAgents/">
     <Project Path="16.RagAgents/GraphEnrichedRag/GraphEnrichedRag.csproj" />

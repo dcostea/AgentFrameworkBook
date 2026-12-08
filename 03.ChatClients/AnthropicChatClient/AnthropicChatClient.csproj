@@ -9,8 +9,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-		<PackageReference Include="Anthropic" Version="13.16.0" />
-		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
+		<PackageReference Include="Anthropic" Version="13.18.0" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
 	</ItemGroup>
 
 </Project>

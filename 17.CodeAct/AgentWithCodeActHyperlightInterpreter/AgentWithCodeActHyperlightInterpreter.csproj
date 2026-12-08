@@ -15,10 +15,10 @@
 
   <ItemGroup>
     <PackageReference Include="Hyperlight.HyperlightSandbox.Guest.Python" Version="0.10.0" />
-    <PackageReference Include="Microsoft.Agents.AI" Version="1.28.0" />
-    <PackageReference Include="Microsoft.Agents.AI.Hyperlight" Version="1.28.0-preview.261106.1" />
-    <PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.28.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Agents.AI" Version="1.29.0" />
+    <PackageReference Include="Microsoft.Agents.AI.Hyperlight" Version="1.29.0-preview.261207.1" />
+    <PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.29.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
   </ItemGroup>
 
 </Project>

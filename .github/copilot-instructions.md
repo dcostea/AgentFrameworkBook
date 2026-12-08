@@ -1,6 +1,7 @@
 # Copilot Instructions
 
 ## Project Guidelines
+- Book samples in this repository must run without application command-line arguments. Do not use top-level `args` or add application CLI switches; show alternate registrations directly in code or as exercises.
 - User prefers using C# `required` properties for required data fields instead of helper validation constructs in sample/book code.
 - User wants generic data structures for book samples; specific use-case logic should stay in Facts/Theories/tests, not in shared data models or JSONL schemas.
 - User prefers separate JSONL model classes for standard evaluations and custom evaluations, without inheritance between those models.
