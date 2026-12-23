@@ -4,7 +4,7 @@ Code samples for the book:
 
 **Microsoft Agent Framework in .NET: Build production-grade AI agents and multi-agent systems in C#**
 
-[📘 Get the book on Leanpub](https://leanpub.com/agentframework)
+[📘 Get the book on Leanpub for $15 until 31 December 2026](https://leanpub.com/agentframework/c/maf-launch-sale)
 📘 Coming soon to Packt!
 [⭐ Star this repository](https://github.com/dcostea/AgentFrameworkBook)
 
