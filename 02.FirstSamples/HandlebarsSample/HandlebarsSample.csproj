@@ -12,9 +12,9 @@
 		<PackageReference Include="Fluid.Core" Version="3.0.1" />
 		<PackageReference Include="Handlebars.Net" Version="2.5.0" />
 		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
-		<PackageReference Include="Microsoft.Extensions.AI" Version="11.0.1" />
-		<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.0.1" />
-		<PackageReference Include="OllamaSharp" Version="5.5.2" />
+		<PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+		<PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
+		<PackageReference Include="OllamaSharp" Version="5.5.7" />
 	</ItemGroup>
 
 	<ItemGroup>

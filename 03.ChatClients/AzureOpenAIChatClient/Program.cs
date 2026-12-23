@@ -19,19 +19,18 @@ var prompt = """
   """;
 Console.WriteLine($"USER: {prompt}");
 
-OpenAIClient client = new(
-  new ApiKeyCredential(apiKey),
-  new OpenAIClientOptions { Endpoint = new Uri(endpoint) });
-
-// Using OpenAIClient directly
-ChatClient azureOpenAIChatClient = client
+// Using OpenAIClient in Azure directly
+ChatClient azureOpenAIChatClient = new OpenAIClient(
+    new ApiKeyCredential(apiKey),
+    new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
   .GetChatClient(deploymentName);
-
 ClientResult<ChatCompletion> response = azureOpenAIChatClient.CompleteChat(prompt);
-Console.WriteLine($"\nAssistant (Azure ChatClient): {response.Value.Content.First().Text}");
+Console.WriteLine($"\nAssistant (ChatClient in Azure): {response.Value.Content.First().Text}");
 
 // Using IChatClient interface
-IChatClient chatClient = client
+IChatClient chatClient = new OpenAIClient(
+    new ApiKeyCredential(apiKey),
+    new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
   .GetChatClient(deploymentName)
   .AsIChatClient();
 ChatResponse chatResponse = await chatClient.GetResponseAsync(prompt);

@@ -27,6 +27,7 @@ ChatClientAgent agent = new OpenAIClient(apiKey)
       //ToolMode = ChatToolMode.None,
       //ToolMode = ChatToolMode.RequireAny,
       //ToolMode = ChatToolMode.RequireSpecific("BackwardAsync"),
+      Reasoning = new ReasoningOptions { Effort = ReasoningEffort.None }
     }
   });
 

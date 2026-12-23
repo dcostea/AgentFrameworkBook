@@ -29,11 +29,12 @@ List<Microsoft.Extensions.AI.ChatMessage> conversation = [
     ```
     """),
   new(ChatRole.User, """
-    What was your second last basic move?
+    What was your second to last basic move?
     """),
 ];
 
 AgentResponse response = await agent.RunAsync(conversation);
 Console.WriteLine(response.Text);
 
-conversation.Add(new Microsoft.Extensions.AI.ChatMessage(ChatRole.Assistant, response.Text));
+conversation.Add(new Microsoft.Extensions.AI
+  .ChatMessage(ChatRole.Assistant, response.Text));

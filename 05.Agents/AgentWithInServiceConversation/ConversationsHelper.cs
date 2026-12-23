@@ -1,10 +1,8 @@
-﻿using OpenAI.Chat;
-using OpenAI.Conversations;
+﻿using OpenAI.Conversations;
 using OpenAI.Responses;
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Text.Json;
-using System.Text.Json.Nodes;
 
 namespace Helpers;
 

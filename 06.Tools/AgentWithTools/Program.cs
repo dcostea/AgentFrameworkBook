@@ -25,6 +25,7 @@ ChatClientAgent agent = new OpenAIClient(apiKey)
       Call the matching tools.
       """,
       Tools = [.. MotorTools.AsAITools()],
+      Reasoning = new ReasoningOptions { Effort = ReasoningEffort.None }
     }
   });
 

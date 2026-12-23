@@ -42,12 +42,12 @@ ColorHelper.PrintColoredLine($"USER: {prompt}", ConsoleColor.Yellow);
 AgentResponse response = await agent.RunAsync(prompt, session);
 ColorHelper.PrintColoredLine($"ASSISTANT: {response.Text}", ConsoleColor.Green);
 
-var followUpPrompt = "What was your second last basic move?";
+var followUpPrompt = "What was your second to last basic move?";
 ColorHelper.PrintColoredLine($"USER: {followUpPrompt}", ConsoleColor.Yellow);
 AgentResponse followUpResponse = await agent.RunAsync(followUpPrompt, session);
 ColorHelper.PrintColoredLine($"ASSISTANT: {followUpResponse.Text}", ConsoleColor.Green);
 
-var anotherFollowUpPrompt = "What is the wind speed later afternoon?";
+var anotherFollowUpPrompt = "What is the wind speed later in the afternoon?";
 ColorHelper.PrintColoredLine($"USER: {anotherFollowUpPrompt}", ConsoleColor.Yellow);
 AgentResponse anotherFollowUpResponse = await agent.RunAsync(anotherFollowUpPrompt, session);
 ColorHelper.PrintColoredLine($"ASSISTANT: {anotherFollowUpResponse.Text}", ConsoleColor.Green);

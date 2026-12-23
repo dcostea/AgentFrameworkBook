@@ -3,7 +3,6 @@ using Helpers;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.VectorData;
 using OpenAI;
 using OpenAI.Chat;
 
@@ -12,14 +11,14 @@ var model = configuration["OpenAI:ModelId"];
 var apiKey = configuration["OpenAI:ApiKey"];
 var embeddingModel = configuration["OpenAI:EmbeddingModelId"];
 
-ChatClient chatClient = new OpenAIClient(apiKey)
-  .GetChatClient(model);
+var client = new OpenAIClient(apiKey);
+var chatClient = client.GetChatClient(model);
 
-IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator = new OpenAIClient(apiKey)
+IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator = client
   .GetEmbeddingClient(embeddingModel)
   .AsIEmbeddingGenerator();
 
-VectorStore vectorStore = new InMemoryVectorStore(new InMemoryVectorStoreOptions
+InMemoryVectorStore vectorStore = new(new InMemoryVectorStoreOptions
 {
   EmbeddingGenerator = embeddingGenerator
 });
@@ -30,7 +29,8 @@ ChatHistoryMemoryProvider chatHistoryMemoryProvider = new(
   vectorDimensions: 1536,
   session => new ChatHistoryMemoryProvider.State(
     storageScope: new() { UserId = "User_1", SessionId = Guid.NewGuid().ToString() },
-    searchScope: new() { UserId = "User_1" })
+    searchScope: new() { UserId = "User_1" }),
+  options: new ChatHistoryMemoryProviderOptions { MaxResults = 2 }
 );
 
 ChatClientAgent weatherAgent = chatClient.AsAIAgent(new ChatClientAgentOptions
@@ -41,30 +41,29 @@ ChatClientAgent weatherAgent = chatClient.AsAIAgent(new ChatClientAgentOptions
   {
     Instructions = """
       You are an AI assistant collecting weather information.
-      Respond with echo of collected information.
+      Acknowledge receipt in one sentence without repeating the reports.
       """
   },
   AIContextProviders = [chatHistoryMemoryProvider],
 });
 
-Microsoft.Extensions.AI.ChatMessage weatherReportMessage = new(ChatRole.User, """
-  ## Weather Report
-  June 1, 2025 - Morning: 14°C, partly cloudy, wind 8 km/h, dry. Afternoon: 20°C, mostly sunny, wind 12 km/h, no rain. Night: 13°C, clear, wind 6 km/h, calm.",
-  June 2, 2025 - Morning: 15°C, sunny, wind 10 km/h, dry. Afternoon: 22°C, mostly sunny, wind 14 km/h, dry roads. Night: 14°C, few clouds, wind 8 km/h, no precipitation.",
-  June 3, 2025 - Morning: 13°C, cloudy, wind 10 km/h, dry. Afternoon: 21°C, clearing skies, wind 13 km/h, dry. Night: 13°C, mostly clear, wind 7 km/h, calm.",
-  June 4, 2025 - Morning: 12°C, overcast, wind 11 km/h, dry. Afternoon: 19°C, showers likely, wind 16 km/h, wet roads possible. Night: 12°C, cloudy, wind 9 km/h, light drizzle.",
-  June 5, 2025 - Morning: 12°C, cloudy, wind 13 km/h, occasional light rain. Afternoon: 18°C, overcast, wind 18 km/h, scattered rain showers. Night: 11°C, mostly cloudy, wind 10 km/h, some drizzle.",
-  """)
+Microsoft.Extensions.AI.ChatMessage[] weatherReports =
+[
+  new(ChatRole.User, "June 1, 2025 - Morning: 14°C, partly cloudy, wind 8 km/h, dry. Afternoon: 20°C, mostly sunny, wind 12 km/h, no rain. Night: 13°C, clear, wind 6 km/h, calm."),
+  new(ChatRole.User, "June 2, 2025 - Morning: 15°C, sunny, wind 10 km/h, dry. Afternoon: 22°C, mostly sunny, wind 14 km/h, dry roads. Night: 14°C, few clouds, wind 8 km/h, no precipitation."),
+  new(ChatRole.User, "June 3, 2025 - Morning: 13°C, cloudy, wind 10 km/h, dry. Afternoon: 21°C, clearing skies, wind 13 km/h, dry. Night: 13°C, mostly clear, wind 7 km/h, calm."),
+  new(ChatRole.User, "June 4, 2025 - Morning: 12°C, overcast, wind 11 km/h, dry. Afternoon: 19°C, showers likely, wind 16 km/h, wet roads possible. Night: 12°C, cloudy, wind 9 km/h, light drizzle."),
+  new(ChatRole.User, "June 5, 2025 - Morning: 12°C, cloudy, wind 13 km/h, occasional light rain. Afternoon: 18°C, overcast, wind 18 km/h, scattered rain showers. Night: 11°C, mostly cloudy, wind 10 km/h, some drizzle.")
+];
+
+AgentSession weatherSession = await weatherAgent.CreateSessionAsync();
+foreach (var report in weatherReports)
 {
-  MessageId = Guid.NewGuid().ToString(),
-  AuthorName = "System"
-};
-
-AgentSession session = await weatherAgent.CreateSessionAsync();
-
-ColorHelper.PrintColoredLine($"USER: {weatherReportMessage}", ConsoleColor.Yellow);
-AgentResponse weatherResponse = await weatherAgent.RunAsync(weatherReportMessage, session);
-ColorHelper.PrintColoredLine($"ASSISTANT: {weatherResponse.Text}", ConsoleColor.Green);
+  report.MessageId = Guid.NewGuid().ToString();
+  ColorHelper.PrintColoredLine($"USER: {report.Text}", ConsoleColor.Yellow);
+}
+AgentResponse weatherResponse = await weatherAgent.RunAsync(weatherReports, weatherSession);
+ColorHelper.PrintColoredLine($"WEATHER: {weatherResponse.Text}", ConsoleColor.Green);
 
 ChatClientAgent motorsAgent = chatClient.AsAIAgent(new ChatClientAgentOptions
 {
@@ -75,50 +74,32 @@ ChatClientAgent motorsAgent = chatClient.AsAIAgent(new ChatClientAgentOptions
     Instructions = """
       You are an AI assistant controlling a robot car capable of performing basic moves: forward, backward, turn left, turn right, and stop.
       You have to break down the provided complex commands into the basic moves you know.
-      Respond only with the moves and their parameters (angle or distance), without any additional explanations.
+      For movement commands, respond only with the moves and their parameters (angle or distance).
+      For weather questions, use only the stored reports. If the requested reading is missing, say so.
       """
   },
   AIContextProviders = [chatHistoryMemoryProvider],
 });
+
+// Share user-scoped memory without sharing the weather agent's chat history.
+AgentSession motorsSession = await motorsAgent.CreateSessionAsync();
+var weatherQuestion = "What were the temperature and road conditions on June 2, 2025, in the afternoon?";
+ColorHelper.PrintColoredLine($"USER: {weatherQuestion}", ConsoleColor.Yellow);
+AgentResponse weatherAnswer = await motorsAgent.RunAsync(weatherQuestion, motorsSession);
+ColorHelper.PrintColoredLine($"MOTORS: {weatherAnswer.Text}", ConsoleColor.Green);
 
 var prompt = """
   Complex command: 
   "There is a tree directly in front of the car. Avoid it and then return to the original path."
   """;
 ColorHelper.PrintColoredLine($"USER: {prompt}", ConsoleColor.Yellow);
-AgentResponse response = await motorsAgent.RunAsync(prompt, session);
+AgentResponse response = await motorsAgent.RunAsync(prompt, motorsSession);
 ColorHelper.PrintColoredLine($"ASSISTANT: {response.Text}", ConsoleColor.Green);
 
-var followUpPrompt = "What was your second last basic move?";
+var followUpPrompt = "What was your second to last basic move?";
 ColorHelper.PrintColoredLine($"USER: {followUpPrompt}", ConsoleColor.Yellow);
-AgentResponse followUpResponse = await motorsAgent.RunAsync(followUpPrompt, session);
+AgentResponse followUpResponse = await motorsAgent.RunAsync(followUpPrompt, motorsSession);
 ColorHelper.PrintColoredLine($"ASSISTANT: {followUpResponse.Text}", ConsoleColor.Green);
 
-var anotherFollowUpPrompt = "Today is 2nd of June, 2PM. What is the temperature?";
-ColorHelper.PrintColoredLine($"USER: {anotherFollowUpPrompt}", ConsoleColor.Yellow);
-AgentResponse anotherFollowUpResponse = await motorsAgent.RunAsync(anotherFollowUpPrompt, session);
-ColorHelper.PrintColoredLine($"ASSISTANT: {anotherFollowUpResponse.Text}", ConsoleColor.Green);
-
-Console.WriteLine("HISTORY:");
-await AgentsHelper.PrintChatMessagesAsync(session);
-
-
-
-
-
-
-ChatClientAgent auditorAgent = chatClient.AsAIAgent(new ChatClientAgentOptions
-{
-  Name = "RobotCarAgent",
-  Description = "An auditor agent that observes the robot car moves.",
-  ChatOptions = new ChatOptions
-  {
-    Instructions = """
-      You are an AI auditor observing the robot car moves.
-      You resume explaining briefly the robot car moves.
-      """
-  },
-  AIContextProviders = [chatHistoryMemoryProvider],
-});
-AgentResponse auditorResponse = await auditorAgent.RunAsync("Audit the actions performed by the agents.", session);
-ColorHelper.PrintColoredLine($"AUDITOR: {auditorResponse.Text}", ConsoleColor.Cyan);
+Console.WriteLine("MOTORS SESSION HISTORY:");
+await AgentsHelper.PrintChatMessagesAsync(motorsSession);

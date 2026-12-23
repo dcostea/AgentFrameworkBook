@@ -36,7 +36,7 @@
     "Contents": [
       {
         "$type": "text",
-        "Text": "What was your second last basic move?",
+        "Text": "What was your second to last basic move?",
         "Annotations": null,
         "AdditionalProperties": null
       }

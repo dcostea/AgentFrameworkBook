@@ -7,8 +7,9 @@ public static class MotorTools
 {
   private const int Delay = 1000; // x milliseconds delay for mocking an action
 
-  [Description("Basic command: Moves the robot car backward.")]
   #pragma warning disable MEAI001
+
+  [Description("Basic command: Moves the robot car backward.")]
   [AIFunctionName("backward")]
   public static async Task<string> BackwardAsync(
     [Description("The distance (in meters) to move the robot car backward.")]
@@ -23,7 +24,11 @@ public static class MotorTools
   }
 
   [Description("Basic command: Moves the robot car forward.")]
-  public static async Task<string> ForwardAsync([Description("The distance (in meters) to move the robot car forward.")] int distance)
+  [AIFunctionName("forward")]
+  public static async Task<string> ForwardAsync(
+    [Description("The distance (in meters) to move the robot car forward.")]
+    [AIParameterName("distance")]
+    int distance)
   {
     Console.ForegroundColor = ConsoleColor.Blue;
     Console.WriteLine($"[{DateTime.Now:hh:mm:ss:fff}] MOTORS: Forward: {distance}m");
@@ -33,6 +38,7 @@ public static class MotorTools
   }
 
   [Description("Basic command: Stops the robot car.")]
+  [AIFunctionName("stop")]
   public static async Task<string> StopAsync()
   {
     Console.ForegroundColor = ConsoleColor.Blue;
@@ -43,7 +49,11 @@ public static class MotorTools
   }
 
   [Description("Basic command: Turns the robot car anticlockwise.")]
-  public static async Task<string> TurnLeftAsync([Description("The angle (in ° / degrees) to turn the robot car anticlockwise.")] int angle)
+  [AIFunctionName("turn_left")]
+  public static async Task<string> TurnLeftAsync(
+    [Description("The angle (in ° / degrees) to turn the robot car anticlockwise.")] 
+    [AIParameterName("angle")]
+    int angle)
   {
     Console.ForegroundColor = ConsoleColor.Blue;
     Console.WriteLine($"[{DateTime.Now:hh:mm:ss:fff}] MOTORS: TurnLeft: {angle}°");
@@ -53,7 +63,11 @@ public static class MotorTools
   }
 
   [Description("Basic command: Turns the robot car clockwise.")]
-  public static async Task<string> TurnRightAsync([Description("The angle (in ° / degrees) to turn the robot car clockwise.")] int angle)
+  [AIFunctionName("turn_right")]
+  public static async Task<string> TurnRightAsync(
+    [Description("The angle (in ° / degrees) to turn the robot car clockwise.")] 
+    [AIParameterName("angle")]
+    int angle)
   {
     Console.ForegroundColor = ConsoleColor.Blue;
     Console.WriteLine($"[{DateTime.Now:hh:mm:ss:fff}] MOTORS: TurnRight: {angle}°");

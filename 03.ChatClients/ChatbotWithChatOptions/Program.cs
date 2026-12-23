@@ -49,7 +49,7 @@ while (true)
   ChatOptions options = new()
   {
     Temperature = 0.4F,    // Creativity level (0.0-2.0)
-    MaxOutputTokens = 5,    // Maximum response length
+    MaxOutputTokens = 500,    // Maximum response length
     TopP = 0.9f,    // Nucleus sampling
     FrequencyPenalty = 0.5f,    // Reduce repetition
     PresencePenalty = 0.3f,    // Encourage topic diversity

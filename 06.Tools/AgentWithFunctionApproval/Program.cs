@@ -11,21 +11,27 @@ var apiKey = configuration["OpenAI:ApiKey"];
 
 ChatClientAgent agent = new OpenAIClient(apiKey)
   .GetChatClient(model)
-  .AsAIAgent(instructions: """
-    You are an AI assistant controlling a robot car capable of performing basic moves: forward, backward, turn left, turn right, and stop.
-    You have to break down the provided complex commands into the basic moves you know.
-    """,
-  name: "RobotCarAgent",
-  tools: [
-    // Backward AI Tool requires approval
-    new ApprovalRequiredAIFunction(AIFunctionFactory.Create(AITools.MotorTools.BackwardAsync, name: "backward")),
-    AIFunctionFactory.Create(AITools.MotorTools.ForwardAsync, name: "forward"),
-    AIFunctionFactory.Create(AITools.MotorTools.TurnLeftAsync, name: "turn_left"),
-    AIFunctionFactory.Create(AITools.MotorTools.TurnRightAsync, name: "turn_right"),
-    // Stop AI Tool requires approval
-    new ApprovalRequiredAIFunction(AIFunctionFactory.Create(AITools.MotorTools.StopAsync, name: "stop"))
-  ]
-);
+  .AsAIAgent(new ChatClientAgentOptions
+  {
+    Name = "RobotCarAgent",
+    ChatOptions = new ChatOptions
+    {
+      Instructions = """
+        You are an AI assistant controlling a robot car capable of performing basic moves: forward, backward, turn left, turn right, and stop.
+        You have to break down the provided complex commands into the basic moves you know.
+        """,
+      Tools = [
+        // Backward AI Tool requires approval
+        new ApprovalRequiredAIFunction(AIFunctionFactory.Create(AITools.MotorTools.BackwardAsync, name: "backward")),
+        AIFunctionFactory.Create(AITools.MotorTools.ForwardAsync, name: "forward"),
+        AIFunctionFactory.Create(AITools.MotorTools.TurnLeftAsync, name: "turn_left"),
+        AIFunctionFactory.Create(AITools.MotorTools.TurnRightAsync, name: "turn_right"),
+        // Stop AI Tool requires approval
+        new ApprovalRequiredAIFunction(AIFunctionFactory.Create(AITools.MotorTools.StopAsync, name: "stop"))
+      ],
+      Reasoning = new ReasoningOptions { Effort = ReasoningEffort.None }
+    }
+  });
 
 var prompt = "Complex command: Danger ahead! Stop! Full back!";
 

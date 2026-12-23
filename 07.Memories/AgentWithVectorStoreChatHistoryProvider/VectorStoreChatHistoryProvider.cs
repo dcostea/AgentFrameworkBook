@@ -1,84 +1,69 @@
-﻿using Microsoft.Agents.AI;
+using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.VectorData;
-using System.Collections;
 using System.Text.Json;
 
 namespace Providers;
 
-public class VectorStoreChatHistoryProvider : ChatHistoryProvider, IReadOnlyList<ChatMessage>
+public class VectorStoreChatHistoryProvider(
+  VectorStoreCollection<string, ChatHistoryItem> history,
+  IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator,
+  int topResults) : ChatHistoryProvider
 {
-  private readonly VectorStore _vectorStore;
-  private readonly int _topResults;
+  private const string SessionKey = nameof(VectorStoreChatHistoryProvider);
 
-  public List<ChatMessage> ChatMessages { get; private set; } = [];
-
-  public int Count => ChatMessages.Count;
-
-  public ChatMessage this[int index] => ChatMessages[index];
-
-  public string? SessionId { get; private set; }
-
-  public VectorStoreChatHistoryProvider(VectorStore vectorStore, JsonElement serializedStoreState, int topResults = 10)
+  protected override async ValueTask<IEnumerable<ChatMessage>> ProvideChatHistoryAsync(
+    InvokingContext context, CancellationToken ct = default)
   {
-    _vectorStore = vectorStore;
-    _topResults = topResults;
-
-    if (serializedStoreState.ValueKind is JsonValueKind.String)
-    {
-      // Here we can deserialize the session id so that we can access the same messages as before the suspension.
-      SessionId = serializedStoreState.Deserialize<string>();
-    }
-  }
-  
-  protected override async ValueTask<IEnumerable<ChatMessage>> ProvideChatHistoryAsync(InvokingContext context, CancellationToken cancellationToken = default)
-  {
-    if (string.IsNullOrEmpty(SessionId))
+    var sessionId = context.Session?.StateBag.GetValue<string>(SessionKey);
+    if (sessionId is null)
     {
       return [];
     }
 
-    var collection = _vectorStore.GetCollection<string, ChatHistoryItem>("ChatHistory");
-    await collection.EnsureCollectionExistsAsync(cancellationToken);
+    var question = string.Join("\n", context.RequestMessages.Select(message => message.Text));
+    var queryVector = await embeddingGenerator.GenerateVectorAsync(question, cancellationToken: ct);
+    var matches = await history.SearchAsync(queryVector, topResults,
+      new() { Filter = turn => turn.SessionId == sessionId }, ct)
+      .ToListAsync(ct);
 
-    var messages = await collection
-      .GetAsync(item => item.SessionId == SessionId, _topResults, new() { OrderBy = order => order.Ascending(item => item.Timestamp) }, cancellationToken)
-      .Select(item => JsonSerializer.Deserialize<ChatMessage>(item.SerializedMessage!)!)
-      .ToListAsync(cancellationToken);
+    // Select by similarity, then replay the selected turns in conversation order.
+    var messages = new List<ChatMessage>();
+    foreach (var match in matches.OrderBy(match => match.Record.Timestamp))
+    {
+      var turn = JsonSerializer.Deserialize<ChatMessage[]>(match.Record.SerializedMessages)
+        ?? throw new JsonException("The stored conversation turn is missing.");
+      Console.WriteLine($"RECALLED (score: {match.Score:F3}): {turn[0].Text}");
+      messages.AddRange(turn);
+    }
 
     return messages;
   }
 
-  protected override async ValueTask StoreChatHistoryAsync(InvokedContext context, CancellationToken cancellationToken = default)
+  protected override async ValueTask StoreChatHistoryAsync(
+    InvokedContext context, CancellationToken ct = default)
   {
-    SessionId ??= Guid.NewGuid().ToString();
-
-    var collection = _vectorStore.GetCollection<string, ChatHistoryItem>("ChatHistory");
-    await collection.EnsureCollectionExistsAsync(cancellationToken);
-
-    // Add both request and response messages to the store
-    var newMessages = context.RequestMessages.Concat(context.ResponseMessages ?? []);
-
-    await collection.UpsertAsync(newMessages.Select(item => new ChatHistoryItem()
+    if (context.Session is null || context.ResponseMessages is null)
     {
-      Key = SessionId + (item.MessageId ?? Guid.NewGuid().ToString()),
+      return;
+    }
+
+    var sessionId = context.Session.StateBag.GetValue<string>(SessionKey);
+    if (sessionId is null)
+    {
+      sessionId = Guid.NewGuid().ToString();
+      context.Session.StateBag.SetValue(SessionKey, sessionId);
+    }
+
+    var turn = context.RequestMessages.Concat(context.ResponseMessages).ToArray();
+    var text = string.Join("\n", turn.Select(message => message.Text));
+    await history.UpsertAsync(new ChatHistoryItem
+    {
+      Key = Guid.NewGuid().ToString(),
+      SessionId = sessionId,
       Timestamp = DateTimeOffset.UtcNow,
-      SessionId = SessionId,
-      SerializedMessage = JsonSerializer.Serialize(item),
-      MessageText = item.Text
-    }), cancellationToken);
-
-    // Update ChatMessages with the newly persisted messages
-    ChatMessages.AddRange(newMessages);
-  }
-
-  public IEnumerator<ChatMessage> GetEnumerator()
-  {
-    return ChatMessages.GetEnumerator();
-  }
-
-  IEnumerator IEnumerable.GetEnumerator()
-  {
-    return GetEnumerator();
+      SerializedMessages = JsonSerializer.Serialize(turn),
+      Embedding = await embeddingGenerator.GenerateVectorAsync(text, cancellationToken: ct)
+    }, ct);
   }
 }

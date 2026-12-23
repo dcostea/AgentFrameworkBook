@@ -1,0 +1,44 @@
+[
+  {
+    "Id": "doc-1",
+    "Component": "NavigationService",
+    "Title": "Planning Robby's routes",
+    "Text": "NavigationService plans Robby's routes between inspection waypoints. Each route has a route ID and uses the current position estimate."
+  },
+  {
+    "Id": "doc-2",
+    "Component": "MotorService",
+    "Title": "Calibration expiry policy",
+    "Text": "MotorService stores Robby's wheel calibration records. A calibration record expires seven days after it was entered.\n\nAfter expiry, a technician must review it before mission approval."
+  },
+  {
+    "Id": "doc-3",
+    "Component": "SafetyService",
+    "Title": "Reviewing hazard reports",
+    "Text": "SafetyService reviews Robby's hazard reports. A suspicious smoke reading flags the mission for human review."
+  },
+  {
+    "Id": "doc-4",
+    "Component": "TelemetryService",
+    "Title": "Delivery of diagnostic messages",
+    "Text": "TelemetryService delivers Robby's diagnostic messages to the dashboard. Failed deliveries are retried three times. Undelivered messages remain in the queue."
+  },
+  {
+    "Id": "doc-5",
+    "Component": "MaintenanceService",
+    "Title": "Checking whether a wheel calibration record is valid",
+    "Text": "Open the wheel calibration log and select the latest record. Compare the expiry time with the current time to check whether the record is still valid. The last maintenance review does not change the expiry time."
+  },
+  {
+    "Id": "doc-6",
+    "Component": "MotorService",
+    "Title": "Wheel adjustment record: dashboard example",
+    "Text": "In this example, a wheel adjustment record entered on May 4 at 09:00 UTC expires on May 11 at 09:00 UTC. The dashboard shows the record as valid on May 10. These dates are examples, not Robby's current record."
+  },
+  {
+    "Id": "doc-7",
+    "Component": "TelemetryService",
+    "Title": "Dashboard code CAL17",
+    "Text": "CAL17 is the dashboard code for a wheel calibration record."
+  }
+]

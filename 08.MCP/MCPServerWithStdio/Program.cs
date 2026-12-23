@@ -11,7 +11,10 @@ Log.Logger = new LoggerConfiguration()
     standardErrorFromLevel: Serilog.Events.LogEventLevel.Verbose)
   .CreateLogger();
 
-HostApplicationBuilder builder = Host.CreateEmptyApplicationBuilder(null);
+HostApplicationBuilder builder = Host.CreateApplicationBuilder();
+
+// Reserve stdout for MCP messages;
+// Replace the default loggers with Serilog on stderr.
 builder.Logging.ClearProviders();
 builder.Logging.AddSerilog();
 

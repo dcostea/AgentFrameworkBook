@@ -64,7 +64,12 @@ public class DirectionChangeEvaluator : IEvaluator
         continue;
       }
 
-      string? currentLinearDirection = toolName is "forward" or "backward" ? toolName : null;
+      string? currentLinearDirection =
+        (toolName.Equals("Forward", StringComparison.OrdinalIgnoreCase) 
+        || toolName.Equals("Backward", StringComparison.OrdinalIgnoreCase))
+          ? toolName
+          : null;
+
       if (currentLinearDirection is null)
       {
         continue;

@@ -110,7 +110,7 @@ ColorHelper.PrintColoredLine("""
   (Illegal direction reversal triggers a warning footer on the response)
   """, ConsoleColor.DarkGray);
 
-var prompt2 = "Move forward 2 meters and immediatelly move backward 2 meters.";
+var prompt2 = "Move forward 2 meters and immediately move backward 2 meters.";
 ColorHelper.PrintColoredLine($"QUERY: {prompt2}", ConsoleColor.Yellow);
 var result2 = await motorsAgentWithMiddleware.RunAsync(prompt2, session);
 ColorHelper.PrintColoredLine($"\nRESULT: {result2}\n", ConsoleColor.Yellow);

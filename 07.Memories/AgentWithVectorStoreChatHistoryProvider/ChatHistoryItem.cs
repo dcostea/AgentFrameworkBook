@@ -5,17 +5,17 @@ namespace Providers;
 public class ChatHistoryItem
 {
   [VectorStoreKey]
-  public string? Key { get; set; }
+  public required string Key { get; set; }
 
   [VectorStoreData]
-  public string? SessionId { get; set; }
+  public required string SessionId { get; set; }
 
   [VectorStoreData]
-  public DateTimeOffset? Timestamp { get; set; }
+  public required DateTimeOffset Timestamp { get; set; }
 
   [VectorStoreData]
-  public string? SerializedMessage { get; set; }
+  public required string SerializedMessages { get; set; }
 
-  [VectorStoreData]
-  public string? MessageText { get; set; }
+  [VectorStoreVector(1536)]
+  public required ReadOnlyMemory<float> Embedding { get; set; }
 }

@@ -33,7 +33,7 @@ var response1 = await agent.RunAsync(prompt1, session);
 Console.WriteLine($"Assistant: {response1.Text}");
 
 // uncomment the following lines to see how to stream the response from the agent
-Console.Write("Assistant: ");
+////Console.Write("Assistant: ");
 ////await foreach (AgentResponseUpdate update in agent
 ////  .RunStreamingAsync(prompt1, session))
 ////{

@@ -32,13 +32,12 @@ IChatClient baseClient = new OpenAIClient(apiKey)
 using ILoggerFactory loggerFactory = LoggerFactory.Create(builder =>
 {
   builder.AddConsole();
-  builder.SetMinimumLevel(LogLevel.Information);
+  builder.SetMinimumLevel(LogLevel.Trace);
 });
 
 IChatClient chatClient = new ChatClientBuilder(baseClient)
   .UseLogging(loggerFactory)
-  .UseDistributedCache()
   .Build();
 
 ChatResponse chatResponse = await chatClient.GetResponseAsync(prompt);
-////Console.WriteLine($"\nAssistant: {chatResponse.Text}");
+Console.WriteLine($"\nAssistant: {chatResponse.Text}");

@@ -32,7 +32,8 @@ ChatClientAgent agent = new OpenAIClient(apiKey)
         """,
       Tools = [.. tools],
       AllowMultipleToolCalls = true,
-      ToolMode = ChatToolMode.Auto
+      ToolMode = ChatToolMode.Auto,
+      Reasoning = new ReasoningOptions { Effort = ReasoningEffort.None }
     }
   });
 

@@ -1,0 +1,62 @@
+[
+  {
+    "AuthorName": null,
+    "CreatedAt": null,
+    "Role": "user",
+    "Contents": [
+      {
+        "$type": "text",
+        "Text": "Complex command: \r\n\u0022There is a tree directly in front of the car. Avoid it and then return to the original path.\u0022",
+        "Annotations": null,
+        "AdditionalProperties": null
+      }
+    ],
+    "MessageId": null,
+    "AdditionalProperties": null
+  },
+  {
+    "AuthorName": "RobotCarAgent",
+    "CreatedAt": "2026-12-23T23:17:26+00:00",
+    "Role": "assistant",
+    "Contents": [
+      {
+        "$type": "text",
+        "Text": "Turn left: 90\u00B0\nForward: distance needed to clear the tree and car width, plus safety margin\nTurn right: 90\u00B0\nForward: until the car is past the tree, plus safety margin\nTurn right: 90\u00B0\nForward: same distance as first forward move\nTurn left: 90\u00B0\nStop",
+        "Annotations": null,
+        "AdditionalProperties": null
+      }
+    ],
+    "MessageId": "chatcmpl-EyPsEZu0rCUErzYsW5h49qzJ98r0G",
+    "AdditionalProperties": null
+  },
+  {
+    "AuthorName": null,
+    "CreatedAt": null,
+    "Role": "user",
+    "Contents": [
+      {
+        "$type": "text",
+        "Text": "What was your second to last basic move?",
+        "Annotations": null,
+        "AdditionalProperties": null
+      }
+    ],
+    "MessageId": null,
+    "AdditionalProperties": null
+  },
+  {
+    "AuthorName": "RobotCarAgent",
+    "CreatedAt": "2026-12-23T23:17:31+00:00",
+    "Role": "assistant",
+    "Contents": [
+      {
+        "$type": "text",
+        "Text": "Turn left: 90\u00B0",
+        "Annotations": null,
+        "AdditionalProperties": null
+      }
+    ],
+    "MessageId": "chatcmpl-EyPsJNfa9kKap6QIs4eHnelJgsISM",
+    "AdditionalProperties": null
+  }
+]

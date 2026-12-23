@@ -1,19 +1,15 @@
 ﻿using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using OpenAI;
-using System.ClientModel;
 using System.Text;
 
 var configuration = new ConfigurationBuilder().AddUserSecrets<Program>().Build();
 
-var endpoint = configuration["AzureOpenAI:Endpoint"]!;
-var apiKey = configuration["AzureOpenAI:ApiKey"]!;
-var deploymentName = configuration["AzureOpenAI:DeploymentName"]!;
+var model = configuration["OpenAI:ModelId"];
+var apiKey = configuration["OpenAI:ApiKey"];
 
-IChatClient chatClient = new OpenAIClient(
-  new ApiKeyCredential(apiKey),
-    new OpenAIClientOptions { Endpoint = new Uri(endpoint) })
-  .GetChatClient(deploymentName)
+IChatClient chatClient = new OpenAIClient(apiKey)
+  .GetChatClient(model)
   .AsIChatClient();
 
 var system = """
@@ -53,7 +49,7 @@ while (true)
     ResponseFormat = ChatResponseFormat.ForJsonSchema<StepsResponse>(),
   };
 
-  Console.Write($"\nAssistant (Azure ChatClient): ");
+  Console.Write($"\nAssistant (ChatClient): ");
   await foreach (ChatResponseUpdate update in chatClient.GetStreamingResponseAsync(conversation, options))
   {
     response.Append(update);

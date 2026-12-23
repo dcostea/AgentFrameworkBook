@@ -107,7 +107,7 @@ ColorHelper.PrintColoredLine("""
   Forward → backward — PreventDangerousMoves blocks the reversal.
   """);
 
-var prompt2 = "Move forward 2 meters and immediatelly move backward 2 meters.";
+var prompt2 = "Move forward 2 meters and immediately move backward 2 meters.";
 ColorHelper.PrintColoredLine($"QUERY: {prompt2}", ConsoleColor.Yellow);
 AgentResponse result2 = await motorsAgentWithAllMiddleware.RunAsync(prompt2, session);
 ColorHelper.PrintColoredLine($"\nRESULT: {result2}\n", ConsoleColor.Yellow);

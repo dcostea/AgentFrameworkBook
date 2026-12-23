@@ -12,7 +12,8 @@ var apiKey = configuration["OpenAI:ApiKey"];
 
 #pragma warning disable MEAI001
 MessageCountingChatReducer chatReducer = new(3);
-InMemoryChatHistoryProvider inMemoryChatHistoryProvider = new(new InMemoryChatHistoryProviderOptions { ChatReducer = chatReducer });
+InMemoryChatHistoryProvider inMemoryChatHistoryProvider = new(
+  new InMemoryChatHistoryProviderOptions { ChatReducer = chatReducer });
 
 ChatClientAgent agent = new OpenAIClient(apiKey)
   .GetChatClient(model)
@@ -41,7 +42,7 @@ ColorHelper.PrintColoredLine($"USER: {prompt}", ConsoleColor.Yellow);
 AgentResponse response = await agent.RunAsync(prompt, session);
 ColorHelper.PrintColoredLine($"ASSISTANT: {response.Text}", ConsoleColor.Green);
 
-var followUpPrompt = "What was your second last basic move?";
+var followUpPrompt = "What was your second to last basic move?";
 ColorHelper.PrintColoredLine($"USER: {followUpPrompt}", ConsoleColor.Yellow);
 AgentResponse followUpResponse = await agent.RunAsync(followUpPrompt, session);
 ColorHelper.PrintColoredLine($"ASSISTANT: {followUpResponse.Text}", ConsoleColor.Green);

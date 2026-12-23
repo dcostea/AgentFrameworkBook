@@ -42,7 +42,7 @@ string reloadedJsonContent = await File.ReadAllTextAsync(filePath);
 JsonElement reloadedJson = JsonElement.Parse(reloadedJsonContent);
 AgentSession reloadedSession = await agent.DeserializeSessionAsync(reloadedJson);
 
-var followUpQuery = "What was your second last basic move?";
+var followUpQuery = "What was your second to last basic move?";
 ColorHelper.PrintColoredLine($"USER: {followUpQuery}", ConsoleColor.Yellow);
 AgentResponse followUpResponse = await agent.RunAsync(followUpQuery, reloadedSession);
 ColorHelper.PrintColoredLine($"ASSISTANT: {followUpResponse.Text}", ConsoleColor.Green);
